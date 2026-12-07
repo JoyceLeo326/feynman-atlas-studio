@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feynman Atlas Studio — Interactive Concept Graph &amp; Teach-Back Mastery</title>
+  <meta name="description" content="Zero-backend, browser-first interactive concept knowledge graph and measurable Feynman Teach-Back Studio. Parse any Markdown notes into a prerequisite DAG and master concepts through plain-language explanations." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%2306b6d4' stroke-width='2.5' opacity='0.55'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%2310b981'/%3E%3Ccircle cx='18' cy='20' r='4.5' fill='%236366f1'/%3E%3Ccircle cx='48' cy='22' r='4.5' fill='%23f59e0b'/%3E%3Ccircle cx='46' cy='46' r='4.5' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- Top Workspace Bar -->
+    <header class="topbar" role="banner">
+      <div class="topbar-brand">
+        <svg class="brand-glyph" viewBox="0 0 36 36" aria-hidden="true">
+          <defs>
+            <linearGradient id="atlasGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="55%" stop-color="#818cf8" />
+              <stop offset="100%" stop-color="#10b981" />
+            </linearGradient>
+          </defs>
+          <rect x="1.5" y="1.5" width="33" height="33" rx="9" fill="#0d1425" stroke="url(#atlasGrad)" stroke-width="1.5" />
+          <line x1="11" y1="12" x2="18" y2="18" stroke="#64748b" stroke-width="1.4" />
+          <line x1="25.5" y1="12.5" x2="18" y2="18" stroke="#64748b" stroke-width="1.4" />
+          <line x1="18" y1="18" x2="24.5" y2="25" stroke="#10b981" stroke-width="1.6" />
+          <circle cx="11" cy="12" r="3" fill="#6366f1" />
+          <circle cx="25.5" cy="12.5" r="2.8" fill="#f59e0b" />
+          <circle cx="24.5" cy="25" r="3" fill="#38bdf8" />
+          <circle cx="18" cy="18" r="4.2" fill="#10b981" stroke="#0d1425" stroke-width="1.2" />
+        </svg>
+        <div class="brand-copy">
+          <div class="brand-title-row">
+            <h1 class="brand-title">Feynman Atlas Studio</h1>
+            <span class="badge badge-offline" title="Runs 100% client-side with zero backend or API keys required">Offline-First</span>
+          </div>
+          <p class="brand-subtitle">Concept Graph &amp; Measurable Teach-Back Mastery</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="pack-picker-group">
+          <label for="pack-select" class="sr-only">Select Knowledge Pack</label>
+          <select id="pack-select" class="select-input" aria-label="Select Knowledge Pack"></select>
+          <button id="btn-open-paste" class="btn btn-secondary" type="button" title="Paste your own Markdown notes or technical documentation">
+            <span class="btn-icon" aria-hidden="true">+</span>
+            <span>Paste Markdown</span>
+          </button>
+        </div>
+
+        <div class="mastery-meter" aria-label="Overall mastery readiness">
+          <div class="mastery-meter-top">
+            <span class="meter-label">Readiness</span>
+            <span id="meter-stats" class="meter-stats">0% · 0/0 Mastered</span>
+          </div>
+          <div class="meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter-progressbar">
+            <div id="meter-fill" class="meter-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="btn-next-node" class="btn btn-accent" type="button" title="Jump to optimal next concept whose prerequisites are satisfied">
+            <span aria-hidden="true">→</span>
+            <span>Next Concept</span>
+          </button>
+          <button id="btn-export-report" class="btn btn-secondary" type="button" title="Download Markdown Mastery Portfolio Report">
+            <span>Export .md</span>
+          </button>
+          <button id="btn-reset-layout" class="btn btn-ghost" type="button" title="Re-run physics layout and center graph">
+            <span>Reset Layout</span>
+          </button>
+          <button id="btn-toggle-byok" class="btn btn-ghost" type="button" title="Optional BYOK OpenAI-compatible Socratic coach">
+            <span id="byok-dot" class="status-dot status-dot-muted" aria-hidden="true"></span>
+            <span>AI Coach</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Studio Workspace (Center Canvas + Right Inspector) -->
+    <main class="workspace">
+      <!-- Interactive Force-Directed Canvas Zone -->
+      <section class="canvas-stage" aria-label="Interactive Concept Knowledge Graph">
+        <canvas id="graph-canvas" aria-label="Interactive force-directed concept graph"></canvas>
+
+        <!-- Top Floating HUD: Search, Graph Meta & Compact Hint (Unified Flex Row) -->
+        <div class="canvas-hud canvas-hud-top">
+          <div class="hud-top-left">
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6" />
+                <line x1="13.5" y1="13.5" x2="17.5" y2="17.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+              <input
+                id="graph-search"
+                type="search"
+                class="search-input"
+                placeholder="Search concepts, clusters, keywords..."
+                autocomplete="off"
+                aria-label="Search concepts in graph"
+              />
+              <button id="btn-clear-search" class="search-clear" type="button" aria-label="Clear search" hidden>×</button>
+            </div>
+            <div id="graph-meta-pill" class="meta-pill">0 concepts · 0 edges</div>
+          </div>
+          <p class="canvas-hint">Drag node to pin · Double-click unpin · Hover traces prereqs</p>
+        </div>
+
+        <!-- Hover Tooltip (floating near cursor when hovering a node) -->
+        <div id="canvas-tooltip" class="canvas-tooltip" hidden></div>
+
+        <!-- Bottom Floating HUD: Legend & Zoom Controls (Unified Flex Row, Zero Overlap) -->
+        <div class="canvas-hud canvas-hud-bottom">
+          <div class="legend-card">
+            <div class="legend-row">
+              <span class="legend-heading">Clusters</span>
+              <div id="cluster-legend" class="legend-pills"></div>
+            </div>
+            <div class="legend-row legend-row-meta">
+              <div class="legend-group">
+                <span class="legend-heading">Mastery</span>
+                <div class="aura-legend">
+                  <span class="aura-item"><i class="aura-swatch aura-unexplored"></i>Unexplored</span>
+                  <span class="aura-item"><i class="aura-swatch aura-exposed"></i>Exposed</span>
+                  <span class="aura-item"><i class="aura-swatch aura-explained"></i>Explained</span>
+                  <span class="aura-item"><i class="aura-swatch aura-mastered"></i>Mastered</span>
+                </div>
+              </div>
+              <div class="legend-group">
+                <span class="legend-heading">Edges</span>
+                <div class="edge-legend">
+                  <span class="edge-item"><i class="edge-line edge-prereq"></i>Prerequisite</span>
+                  <span class="edge-item"><i class="edge-line edge-relates"></i>Relates</span>
+                  <span class="edge-item"><i class="edge-line edge-contrasts"></i>Contrasts</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="zoom-controls" role="group" aria-label="Canvas zoom controls">
+            <button id="btn-zoom-in" class="zoom-btn" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+            <button id="btn-zoom-out" class="zoom-btn" type="button" title="Zoom out" aria-label="Zoom out">−</button>
+            <button id="btn-zoom-fit" class="zoom-btn zoom-btn-text" type="button" title="Fit entire graph to view">Fit</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Concept Inspector & Feynman Teach-Back Studio -->
+      <aside class="inspector-panel" aria-label="Concept Inspector and Feynman Teach-Back Studio">
+        <div id="inspector-content" class="inspector-scroll">
+          <!-- Concept Header -->
+          <div class="inspector-header">
+            <div class="inspector-badges">
+              <span id="insp-cluster-badge" class="cluster-pill">Cluster</span>
+              <span id="insp-depth-badge" class="depth-pill">Depth 0</span>
+              <span id="insp-tier-badge" class="tier-pill tier-unexplored">Unexplored</span>
+            </div>
+            <div class="inspector-title-row">
+              <h2 id="insp-title" class="inspector-title">Select a Concept</h2>
+              <div id="insp-score-ring" class="score-badge" title="Composite Feynman Teach-Back Score">
+                <span id="insp-score-value">—</span>
+                <small>/100</small>
+              </div>
+            </div>
+            <p id="insp-summary" class="inspector-summary"></p>
+          </div>
+
+          <!-- Connections (Prerequisites, Unlocks, Contrasts) -->
+          <div class="inspector-block">
+            <div class="block-label-row">
+              <h3 class="block-title">Prerequisite &amp; Concept Links</h3>
+              <button id="btn-toggle-pin" class="text-link-btn" type="button">Pin Node</button>
+            </div>
+            <div class="links-group">
+              <div class="link-row">
+                <span class="link-row-label">Prerequisites</span>
+                <div id="insp-prereqs" class="chip-list"></div>
+              </div>
+              <div class="link-row">
+                <span class="link-row-label">Unlocks Next</span>
+                <div id="insp-dependents" class="chip-list"></div>
+              </div>
+              <div class="link-row" id="insp-contrasts-row" hidden>
+                <span class="link-row-label">Contrasts With</span>
+                <div id="insp-contrasts" class="chip-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Key Concept Signals -->
+          <div class="inspector-block">
+            <h3 class="block-title">Core Concept Anchors</h3>
+            <div id="insp-keywords" class="keyword-list"></div>
+          </div>
+
+          <!-- Feynman Teach-Back Editor -->
+          <div class="inspector-block teachback-card">
+            <div class="block-label-row">
+              <h3 class="block-title">Feynman Teach-Back Studio</h3>
+              <span id="editor-word-count" class="mono-subtle">0 words</span>
+            </div>
+            <p class="teachback-prompt">
+              Explain this concept in plain English or 中文 as if teaching a peer. Connect its prerequisites, ground it with an analogy or concrete example, and mention a trade-off.
+            </p>
+            <textarea
+              id="teachback-input"
+              class="teachback-textarea"
+              rows="6"
+              placeholder="Write your plain-language explanation here... (Tip: Ctrl+Enter to evaluate)"
+              aria-label="Feynman teach-back explanation editor"
+            ></textarea>
+            <div class="teachback-actions">
+              <button id="btn-evaluate" class="btn btn-primary" type="button">
+                <span>Evaluate Teach-Back</span>
+                <kbd class="kbd-hint">Ctrl↵</kbd>
+              </button>
+              <button id="btn-clear-explanation" class="btn btn-ghost" type="button">Clear</button>
+              <button id="btn-ask-byok" class="btn btn-secondary" type="button" hidden>
+                <span>Ask AI Coach</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Evaluation Results & 4-Bar Rubric -->
+          <div id="evaluation-section" class="inspector-block evaluation-card" hidden>
+            <div class="block-label-row">
+              <h3 class="block-title">4-Dimension Rubric Breakdown</h3>
+              <span id="eval-lang-badge" class="mono-subtle">Deterministic</span>
+            </div>
+
+            <div class="rubric-bars" id="rubric-bars">
+              <div class="rubric-row" data-dim="coverage">
+                <div class="rubric-row-head">
+                  <span class="rubric-name">Core Concept Coverage <small>(35%)</small></span>
+                  <span class="rubric-val" id="bar-val-coverage">0</span>
+                </div>
+                <div class="rubric-track"><div class="rubric-fill" id="bar-fill-coverage" style="width: 0%"></div></div>
+                <p class="rubric-detail" id="bar-detail-coverage"></p>
+              </div>
+
+              <div class="rubric-row" data-dim="clarity">
+                <div class="rubric-row-head">
+                  <span class="rubric-name">Plain-Language Clarity <small>(25%)</small></span>
+                  <span class="rubric-val" id="bar-val-clarity">0</span>
+                </div>
+                <div class="rubric-track"><div class="rubric-fill" id="bar-fill-clarity" style="width: 0%"></div></div>
+                <p class="rubric-detail" id="bar-detail-clarity"></p>
+              </div>
+
+              <div class="rubric-row" data-dim="analogy">
+                <div class="rubric-row-head">
+                  <span class="rubric-name">Analogy &amp; Grounding <small>(20%)</small></span>
+                  <span class="rubric-val" id="bar-val-analogy">0</span>
+                </div>
+                <div class="rubric-track"><div class="rubric-fill" id="bar-fill-analogy" style="width: 0%"></div></div>
+                <p class="rubric-detail" id="bar-detail-analogy"></p>
+              </div>
+
+              <div class="rubric-row" data-dim="depth">
+                <div class="rubric-row-head">
+                  <span class="rubric-name">Structural Depth &amp; Boundaries <small>(20%)</small></span>
+                  <span class="rubric-val" id="bar-val-depth">0</span>
+                </div>
+                <div class="rubric-track"><div class="rubric-fill" id="bar-fill-depth" style="width: 0%"></div></div>
+                <p class="rubric-detail" id="bar-detail-depth"></p>
+              </div>
+            </div>
+
+            <!-- Covered & Blind Spots -->
+            <div class="diagnosis-grid">
+              <div class="diagnosis-box">
+                <span class="diagnosis-label diagnosis-ok">Covered Signals</span>
+                <div id="eval-covered" class="chip-list"></div>
+              </div>
+              <div class="diagnosis-box">
+                <span class="diagnosis-label diagnosis-warn">Detected Blind Spots</span>
+                <div id="eval-missing" class="chip-list"></div>
+              </div>
+            </div>
+
+            <!-- Socratic Coaching Prompts -->
+            <div class="coaching-box">
+              <h4 class="coaching-heading">Socratic Follow-Up Prompts</h4>
+              <ol id="eval-prompts" class="coaching-list"></ol>
+            </div>
+
+            <!-- Optional BYOK Output Container -->
+            <div id="byok-response-box" class="byok-response" hidden>
+              <div class="block-label-row">
+                <h4 class="coaching-heading">Optional BYOK AI Supplement</h4>
+                <span class="badge badge-byok">BYOK</span>
+              </div>
+              <div id="byok-response-body" class="byok-response-body"></div>
+            </div>
+          </div>
+
+          <!-- Persistence Footer -->
+          <div class="inspector-footer">
+            <span class="persistence-note">Progress saved automatically in browser localStorage</span>
+            <button id="btn-reset-progress" class="text-danger-btn" type="button">Reset Pack Progress</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Modal: Paste Your Own Markdown / Docs -->
+  <div id="paste-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="paste-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="paste-modal-title" class="modal-title">Paste Your Own Markdown / Technical Docs</h2>
+          <p class="modal-subtitle">Parse headings (<code>#</code>, <code>##</code>, <code>###</code>), bold definitions, inline code, and prerequisite links into an interactive concept atlas.</p>
+        </div>
+        <button id="btn-close-paste" class="icon-close-btn" type="button" aria-label="Close modal">×</button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label" for="custom-pack-title">Atlas Title (optional — auto-detected from <code># Heading</code>)</label>
+        <input id="custom-pack-title" type="text" class="text-input" placeholder="e.g., Distributed Caching &amp; Eviction Policies" />
+
+        <div class="field-label-row">
+          <label class="field-label" for="custom-markdown-input">Markdown Source</label>
+          <button id="btn-load-sample-md" class="text-link-btn" type="button">Load Sample Architecture Doc</button>
+        </div>
+        <textarea
+          id="custom-markdown-input"
+          class="code-textarea"
+          rows="13"
+          placeholder="# Topic Title&#10;&#10;## Cluster A&#10;&#10;### Core Concept&#10;Explain **key terms** and `inline code`...&#10;&#10;### Advanced Concept&#10;Prerequisites: Core Concept&#10;Contrasts with: ..."
+        ></textarea>
+      </div>
+      <div class="modal-footer">
+        <span class="modal-note">Parsed 100% locally in your browser · Guaranteed DAG ordering</span>
+        <div class="modal-footer-btns">
+          <button id="btn-cancel-paste" class="btn btn-ghost" type="button">Cancel</button>
+          <button id="btn-build-custom" class="btn btn-primary" type="button">Generate Knowledge Graph</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawer: Optional BYOK OpenAI-Compatible Enhancer -->
+  <div id="byok-drawer" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="byok-drawer-title" hidden>
+    <div class="drawer-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="byok-drawer-title" class="modal-title">Optional BYOK AI Coach</h2>
+          <p class="modal-subtitle">100% Offline Deterministic Engine by Default</p>
+        </div>
+        <button id="btn-close-byok" class="icon-close-btn" type="button" aria-label="Close AI Coach settings">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="offline-callout">
+          <strong>Zero backend, zero telemetry.</strong> The 4-dimension Feynman rubric runs completely offline with deterministic scoring. Only configure an OpenAI-compatible API endpoint below if you want optional extra Socratic dialogue on demand. Your API key stays strictly in memory for this tab session unless you opt out.
+        </div>
+
+        <label class="field-label" for="byok-endpoint">API Base URL (OpenAI-compatible)</label>
+        <input id="byok-endpoint" type="url" class="text-input" value="https://api.openai.com/v1" placeholder="https://api.openai.com/v1" />
+
+        <label class="field-label" for="byok-model">Model Name</label>
+        <input id="byok-model" type="text" class="text-input" value="gpt-4o-mini" placeholder="gpt-4o-mini" />
+
+        <label class="field-label" for="byok-key">API Key (held in memory only — never stored in localStorage)</label>
+        <input id="byok-key" type="password" class="text-input" placeholder="sk-..." autocomplete="off" />
+      </div>
+      <div class="modal-footer">
+        <button id="btn-clear-byok" class="btn btn-ghost" type="button">Disable / Clear</button>
+        <button id="btn-save-byok" class="btn btn-primary" type="button">Enable for Session</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Feedback Region -->
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

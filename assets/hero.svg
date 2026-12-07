@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-label="Feynman Atlas Studio Cover">
+  <defs>
+    <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090817"/>
+      <stop offset="55%" stop-color="#141132"/>
+      <stop offset="100%" stop-color="#0d1e36"/>
+    </linearGradient>
+    <linearGradient id="ac2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#818cf8"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <radialGradient id="gl2" cx="72%" cy="48%" r="42%">
+      <stop offset="0%" stop-color="#818cf8" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="400" rx="20" fill="url(#bg2)"/>
+  <rect width="1200" height="400" rx="20" fill="url(#gl2)"/>
+  <rect x="1" y="1" width="1198" height="398" rx="19" fill="none" stroke="#818cf8" stroke-opacity="0.3" stroke-width="1.5"/>
+
+  <!-- Left Copy -->
+  <rect x="56" y="54" width="320" height="30" rx="15" fill="#1b1845" stroke="#818cf8" stroke-opacity="0.5"/>
+  <circle cx="74" cy="69" r="4.5" fill="#38bdf8"/>
+  <text x="88" y="74" fill="#c7d2fe" font-family="ui-monospace, monospace" font-size="12.5" font-weight="600">READ IT · MAP IT · TEACH IT BACK</text>
+
+  <text x="56" y="150" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="46" font-weight="800" letter-spacing="-0.8">Feynman Atlas</text>
+  <text x="56" y="202" fill="url(#ac2)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="46" font-weight="800" letter-spacing="-0.8">Studio</text>
+
+  <text x="56" y="248" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="17">Turn technical docs into a force-directed prerequisite DAG</text>
+  <text x="56" y="274" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="17">with measurable 4-axis Feynman teach-back scoring.</text>
+
+  <!-- Mastery Legend -->
+  <g font-family="ui-monospace, monospace" font-size="12" fill="#cbd5e1">
+    <circle cx="66" cy="322" r="6" fill="#64748b"/>
+    <text x="80" y="326">Unexplored</text>
+    <circle cx="182" cy="322" r="6" fill="#f59e0b"/>
+    <text x="196" y="326">Exposed</text>
+    <circle cx="282" cy="322" r="6" fill="#38bdf8"/>
+    <text x="296" y="326">Explained</text>
+    <circle cx="394" cy="322" r="6" fill="#34d399"/>
+    <text x="408" y="326">Mastered</text>
+  </g>
+
+  <!-- Right Constellation Force-Directed Graph -->
+  <rect x="610" y="42" width="536" height="316" rx="16" fill="#0b0c1e" fill-opacity="0.88" stroke="#312e81" stroke-width="1.5"/>
+  <!-- Edges -->
+  <g stroke="#6366f1" stroke-opacity="0.45" stroke-width="2">
+    <line x1="700" y1="120" x2="835" y2="165"/>
+    <line x1="700" y1="265" x2="835" y2="165"/>
+    <line x1="835" y1="165" x2="985" y2="115"/>
+    <line x1="835" y1="165" x2="975" y2="245"/>
+    <line x1="985" y1="115" x2="1080" y2="185"/>
+    <line x1="975" y1="245" x2="1080" y2="185"/>
+  </g>
+  <!-- Nodes with mastery rings -->
+  <g font-family="ui-monospace, monospace" font-size="11" text-anchor="middle">
+    <circle cx="700" cy="120" r="28" fill="#0d2e26" stroke="#34d399" stroke-width="3"/>
+    <text x="700" y="124" fill="#a7f3d0" font-weight="700">Q·K·V</text>
+
+    <circle cx="700" cy="265" r="26" fill="#0d2e26" stroke="#34d399" stroke-width="3"/>
+    <text x="700" y="269" fill="#a7f3d0" font-weight="700">PosEnc</text>
+
+    <circle cx="835" cy="165" r="36" fill="#0f2942" stroke="#38bdf8" stroke-width="3.5"/>
+    <circle cx="835" cy="165" r="44" fill="none" stroke="#38bdf8" stroke-opacity="0.3" stroke-dasharray="6 4"/>
+    <text x="835" y="162" fill="#e0f2fe" font-weight="700">Multi-Head</text>
+    <text x="835" y="177" fill="#7dd3fc" font-size="10">88 / 100</text>
+
+    <circle cx="985" cy="115" r="27" fill="#2c220f" stroke="#f59e0b" stroke-width="3"/>
+    <text x="985" y="119" fill="#fde68a" font-weight="700">KV Cache</text>
+
+    <circle cx="975" cy="245" r="26" fill="#0f2942" stroke="#38bdf8" stroke-width="3"/>
+    <text x="975" y="249" fill="#bae6fd" font-weight="700">LayerNorm</text>
+
+    <circle cx="1080" cy="185" r="26" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
+    <text x="1080" y="189" fill="#cbd5e1" font-weight="700">MoE</text>
+  </g>
+
+  <!-- Mini Rubric Strip -->
+  <rect x="634" y="308" width="488" height="32" rx="8" fill="#141836" stroke="#4f46e5" stroke-opacity="0.4"/>
+  <text x="652" y="328" fill="#a5b4fc" font-family="ui-monospace, monospace" font-size="11.5">Feynman Rubric: Coverage 92% · Clarity 89% · Analogy 84% · Blind Spots: 1</text>
+</svg>

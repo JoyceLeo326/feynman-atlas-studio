@@ -1,0 +1,30 @@
+{
+  "name": "feynman-atlas-studio",
+  "version": "1.0.0",
+  "description": "Zero-backend, browser-first interactive concept graph and measurable Feynman Teach-Back Studio.",
+  "type": "module",
+  "author": "Jiarui Liu <jrleo326@gmail.com> (https://github.com/JoyceLeo326)",
+  "license": "MIT",
+  "homepage": "https://joyceleo326.github.io/feynman-atlas-studio/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JoyceLeo326/feynman-atlas-studio.git"
+  },
+  "keywords": [
+    "feynman-technique",
+    "knowledge-graph",
+    "concept-map",
+    "learning-studio",
+    "markdown",
+    "force-directed-graph",
+    "zero-dependency",
+    "github-pages"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/graph-engine.js && node --check src/feynman-scorer.js && node --check src/packs.js && node --check app.js"
+  }
+}
