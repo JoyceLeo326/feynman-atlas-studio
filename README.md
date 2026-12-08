@@ -143,7 +143,7 @@ feynman-atlas-studio/
 
 This project was inspired by two remarkable open-source learning & knowledge-graph projects:
 
-- **[`beltromatti/get-it`](https://github.com/beltromatti/get-it)** *(GDG AI Hack Milan 2026 — "Read it. See it. Get it.")* for championing visual Feynman mastery maps where understanding is verified by teaching concepts back.
+- **[`beltromatti/get-it`](https://github.com/beltromatti/get-it)** *("Read it. See it. Get it.")* for championing visual Feynman mastery maps where understanding is verified by teaching concepts back.
 - **[`Graphify-Labs/graphify`](https://github.com/Graphify-Labs/graphify)** for demonstrating how raw codebases and technical documentation can be transformed into queryable, structured knowledge graphs.
 
 **Feynman Atlas Studio** was independently designed, architected, and implemented from scratch as a **zero-backend, zero-dependency, browser-first** interactive concept graph and measurable bilingual Feynman Teach-Back Studio deployable directly on static hosting such as GitHub Pages.
