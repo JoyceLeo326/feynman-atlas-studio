@@ -4,6 +4,7 @@
 
 # Feynman Atlas Studio
 
+[![CI](https://github.com/JoyceLeo326/feynman-atlas-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/JoyceLeo326/feynman-atlas-studio/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](./LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0%20Runtime%20%7C%200%20Build-06b6d4.svg)](#architecture)
 [![Node.js Tests](https://img.shields.io/badge/Node.js-%3E%3D20%20node%20--test-818cf8.svg)](#quickstart--testing)
